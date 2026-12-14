@@ -289,40 +289,38 @@
         const riverDiagramSVG = `
             <svg width="480" height="225" viewBox="0 0 480 225" xmlns="http://www.w3.org/2000/svg" dir="ltr">
                 <!-- النهر بين خطين متوازيين -->
-                <rect x="40" y="60" width="380" height="80" fill="#e3f2fd"/>
-                <line x1="30" y1="60" x2="430" y2="60" stroke="#1565c0" stroke-width="3"/>
-                <line x1="30" y1="140" x2="430" y2="140" stroke="#1565c0" stroke-width="3"/>
-                <text x="425" y="50" font-size="13" font-weight="bold" fill="#1565c0" text-anchor="end">الضفة العليا</text>
-                <text x="425" y="158" font-size="13" font-weight="bold" fill="#1565c0" text-anchor="end">الضفة السفلى</text>
+                <rect x="35" y="60" width="365" height="80" fill="#e3f2fd"/>
+                <line x1="25" y1="60" x2="405" y2="60" stroke="#1565c0" stroke-width="3"/>
+                <line x1="25" y1="140" x2="405" y2="140" stroke="#1565c0" stroke-width="3"/>
+                <text x="395" y="50" font-size="13" font-weight="bold" fill="#1565c0" text-anchor="end">الضفة العليا</text>
+                <text x="395" y="158" font-size="13" font-weight="bold" fill="#1565c0" text-anchor="end">الضفة السفلى</text>
 
                 <!-- عرض النهر IR عمودي من I على الضفة العليا إلى R على الضفة السفلى -->
-                <line x1="130" y1="60" x2="130" y2="140" stroke="#c62828" stroke-width="2.5"/>
-                <rect x="130" y="130" width="10" height="10" fill="none" stroke="#c62828" stroke-width="1.5"/>
-                <circle cx="130" cy="60" r="4" fill="#1a237e"/>
-                <circle cx="130" cy="140" r="4" fill="#c62828"/>
-                <text x="122" y="50" font-size="14" font-weight="bold" fill="#1a237e">I</text>
-                <text x="115" y="158" font-size="14" font-weight="bold" fill="#c62828">R</text>
-                <text x="72" y="104" font-size="13" font-weight="bold" fill="#c62828">IR = ?</text>
+                <line x1="120" y1="60" x2="120" y2="140" stroke="#c62828" stroke-width="2.5"/>
+                <rect x="120" y="130" width="10" height="10" fill="none" stroke="#c62828" stroke-width="1.5"/>
+                <circle cx="120" cy="60" r="4" fill="#1a237e"/>
+                <circle cx="120" cy="140" r="4" fill="#c62828"/>
+                <text x="112" y="50" font-size="14" font-weight="bold" fill="#1a237e">I</text>
+                <text x="105" y="158" font-size="14" font-weight="bold" fill="#c62828">R</text>
+                <text x="58" y="104" font-size="13" font-weight="bold" fill="#c62828">IR = ?</text>
 
-                <!-- الخط المستقيم المار بـ I و V و E (تتقاطع القطعتان عند V) -->
-                <!-- I(130, 60) -> V(235, 140) -> E(340, 220) -->
-                <line x1="130" y1="60" x2="340" y2="220" stroke="#1a237e" stroke-width="2.2"/>
-                <circle cx="235" cy="140" r="4" fill="#1a237e"/>
-                <circle cx="340" cy="220" r="4" fill="#2e7d32"/>
-                <text x="242" y="132" font-size="14" font-weight="bold" fill="#1a237e">V</text>
-                <text x="350" y="222" font-size="14" font-weight="bold" fill="#2e7d32">E</text>
+                <!-- الخط المستقيم المار بـ I و V و E -->
+                <line x1="120" y1="60" x2="325" y2="220" stroke="#1a237e" stroke-width="2.2"/>
+                <circle cx="222" cy="140" r="4" fill="#1a237e"/>
+                <circle cx="325" cy="220" r="4" fill="#2e7d32"/>
+                <text x="229" y="132" font-size="14" font-weight="bold" fill="#1a237e">V</text>
+                <text x="335" y="222" font-size="14" font-weight="bold" fill="#2e7d32">E</text>
 
                 <!-- B على الضفة السفلى و BE عمودية على الضفة السفلى عند B -->
-                <!-- B(340, 140) وتنزل عمودياً إلى E(340, 220) -->
-                <line x1="340" y1="140" x2="340" y2="220" stroke="#2e7d32" stroke-width="2.5"/>
-                <rect x="340" y="140" width="10" height="10" fill="none" stroke="#2e7d32" stroke-width="1.5"/>
-                <circle cx="340" cy="140" r="4" fill="#2e7d32"/>
-                <text x="348" y="132" font-size="14" font-weight="bold" fill="#2e7d32">B</text>
+                <line x1="325" y1="140" x2="325" y2="220" stroke="#2e7d32" stroke-width="2.5"/>
+                <rect x="325" y="140" width="10" height="10" fill="none" stroke="#2e7d32" stroke-width="1.5"/>
+                <circle cx="325" cy="140" r="4" fill="#2e7d32"/>
+                <text x="333" y="132" font-size="14" font-weight="bold" fill="#2e7d32">B</text>
 
                 <!-- تسميات الأطوال بوضوح دون تداخل -->
-                <text x="188" y="96" font-size="12.5" font-weight="bold" fill="#1a237e">IV = 63 م</text>
-                <text x="292" y="176" font-size="12.5" font-weight="bold" fill="#1a237e">VE = 20 م</text>
-                <text x="352" y="184" font-size="12.5" font-weight="bold" fill="#2e7d32">BE = 15 م</text>
+                <text x="175" y="96" font-size="12.5" font-weight="bold" fill="#1a237e">IV = 63 م</text>
+                <text x="278" y="176" font-size="12.5" font-weight="bold" fill="#1a237e">VE = 20 م</text>
+                <text x="337" y="184" font-size="12.5" font-weight="bold" fill="#2e7d32">BE = 15 م</text>
             </svg>
         `;
 
@@ -378,7 +376,7 @@
                 { q: "في تقدير ارتفاع عمود سلة، انطبقت نهاية ظل لاعب (طوله 2م) مع ظل العمود. ظل اللاعب 1.6م ومسافته للعمود 2.8م. ما طول العمود؟", options: [{text:"5.5 م", isCorrect:true}, {text:"4.4 م", isCorrect:false}, {text:"6.2 م", isCorrect:false}, {text:"7.1 م", isCorrect:false}], hint: "ظل العمود الكلي = 1.6 + 2.8 = 4.4م. بالتشابه: طول العمود / 2 = 4.4 / 1.6. طول العمود = 5.5 متر." },
                 { q: "إذا كان طول صورة بناية في الفيلم 0.55 سم وطولها على الشاشة 2.2 م. والمسافة بين المصباح والشاشة 24 م. فكم المسافة بين المصباح والفيلم؟", options: [{text:"6 سم", isCorrect:true}, {text:"5.5 سم", isCorrect:false}, {text:"0.22 سم", isCorrect:false}, {text:"4.4 سم", isCorrect:false}], hint: "بالتشابه: (المسافة للفيلم / 2400 سم) = (0.55 سم / 220 سم). المسافة = (0.55 × 2400) / 220 = 6 سم." },
                 { q: "في الشكل المرفق، حافتا النهر متوازيتان، وIR عمودي على الضفتين، وBE عمودي على الضفة السفلى عند B، والنقاط I وV وE على استقامة واحدة. إذا كان IV = 63 م، VE = 20 م، BE = 15 م، فأوجد عرض النهر IR.", options: [{text:"47.25 م", isCorrect:true}, {text:"45.5 م", isCorrect:false}, {text:"50 م", isCorrect:false}, {text:"42.75 م", isCorrect:false}], hint: "بتشابه المثلثين القائمين المتقابلين بالرأس عند V: IR / BE = IV / VE، إذن IR / 15 = 63 / 20، ومنها IR = (15 × 63) / 20 = 47.25 متر.", diagram: riverDiagramSVG },
-                { q: "في الشكل المرفق، مربع مكوّن من 5 مستطيلات متطابقة المحيط (مستطيلان مظللان وثلاثة غير مظللة كما يظهر في الرسم). ما النسبة بين مساحة أحد المستطيلات المظللة ومساحة أحد المستطيلات غير المظللة؟", options: [{text:"3 : 7", isCorrect:true}, {text:"1 : 2", isCorrect:false}, {text:"4 : 9", isCorrect:false}, {text:"2 : 5", isCorrect:false}], hint: "بتساوي محيط المستطيلات الخمسة داخل المربع (بفرض أبعادها 3 و7 للمظللة و7×3 و4×6 لغير المظللة)، نجد أن النسبة هي 3 : 7 وفق التظليل الموضح في الشكل.", diagram: shadedRectanglesSVG },
+                { q: "في الشكل المرفق، مربع مكوّن من 5 مستطيلات متطابقة المحيط (مستطيلان مظللان وثلاثة غير مظللة كما يظهر في الرسم). ما النسبة بين مساحة أحد المستطيلات المظللة ومساحة أحد المستطيلات غير المظللة؟", options: [{text:"3 : 7", isCorrect:true}, {text:"1 : 2", isCorrect:false}, {text:"4 : 9", isCorrect:false}, {text:"2 : 5", isCorrect:false}], hint: "من تساوي محيط المستطيلات الخمسة وعلاقات الأبعاد داخل المربع، نصل إلى أن النسبة بين مساحة المستطيل المظلل وغير المظلل هي 3 : 7 وفق التظليل الموضح في الشكل.", diagram: shadedRectanglesSVG },
                 { q: "إذا رسم مستقيم يوازي ضلعاً من أضلاع المثلث ويقطع الضلعين الآخرين، فإنه:", options: [{text:"يقسمهما إلى قطع أطوالها متناسبة", isCorrect:true}, {text:"يقسمهما إلى قطع متساوية", isCorrect:false}, {text:"ينصف الزاوية المقابلة", isCorrect:false}, {text:"لا يغير من خصائص المثلث", isCorrect:false}], hint: "هذا نص نظرية طالس الأساسية للتشابه (نظرية 7 في الحقيبة)." },
                 { q: "في مثلثين متشابهين، إذا كان ارتفاع الأول نصف ارتفاع الثاني، فما العلاقة بين مساحتيهما؟", options: [{text:"مساحة الأول ربع مساحة الثاني", isCorrect:true}, {text:"المساحة تتنصف", isCorrect:false}, {text:"متساويتان", isCorrect:false}, {text:"لا علاقة بينهما", isCorrect:false}], hint: "نسبة الارتفاعات (1/2) تمثل نسبة التشابه. نسبة المساحات هي مربع نسبة التشابه، إذن (1/2)² = 1/4 (الربع)." }
             ],
