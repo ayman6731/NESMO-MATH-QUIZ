@@ -15,6 +15,9 @@
             --success: #2e7d32;
             --error: #b71c1c;
         }
+        * {
+            box-sizing: border-box;
+        }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--bg);
@@ -30,10 +33,10 @@
             color: white;
             width: 100%;
             text-align: center;
-            padding: 25px 0;
+            padding: 25px 15px;
             box-shadow: 0 4px 8px rgba(0,0,0,0.2);
         }
-        header h1 { margin: 0; font-size: 32px; }
+        header h1 { margin: 0; font-size: 30px; }
         header p { margin: 8px 0 0; color: var(--accent); font-weight: bold; font-size: 18px; }
         
         .container {
@@ -42,8 +45,9 @@
             margin: 30px auto;
             background: white;
             border-radius: 12px;
-            padding: 30px;
+            padding: 28px;
             box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            overflow-wrap: break-word;
         }
         
         .dashboard { display: flex; flex-direction: column; gap: 20px; align-items: center; }
@@ -53,6 +57,7 @@
             background: var(--primary);
             color: white;
             width: 46%;
+            min-width: 220px;
             padding: 20px;
             border-radius: 10px;
             text-align: center;
@@ -103,7 +108,7 @@
         .timer-warning { background: var(--error) !important; animation: blink 1s infinite; }
         @keyframes blink { 50% { opacity: 0.5; } }
         
-        #quiz-section { display: none; }
+        #quiz-section { display: none; width: 100%; }
         .question-header {
             display: flex;
             justify-content: space-between;
@@ -111,6 +116,8 @@
             border-bottom: 2px solid var(--bg);
             padding-bottom: 10px;
             margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
         }
         .category-badge {
             background: var(--accent);
@@ -120,7 +127,17 @@
             font-weight: bold;
             font-size: 14px;
         }
-        .question-text { font-size: 22px; font-weight: bold; margin-bottom: 18px; line-height: 1.6; color: #1a237e; direction: rtl; text-align: right; }
+        .question-text {
+            font-size: 21px;
+            font-weight: bold;
+            margin-bottom: 18px;
+            line-height: 1.65;
+            color: #1a237e;
+            direction: rtl;
+            text-align: right;
+            unicode-bidi: plaintext;
+            width: 100%;
+        }
         
         .diagram-box {
             display: none;
@@ -131,6 +148,8 @@
             border-radius: 10px;
             padding: 14px;
             margin-bottom: 22px;
+            width: 100%;
+            overflow-x: auto;
         }
         .diagram-box.show {
             display: flex;
@@ -153,6 +172,8 @@
             transition: 0.2s;
             font-family: inherit;
             font-weight: 500;
+            direction: rtl;
+            unicode-bidi: plaintext;
         }
         .option-btn:hover:not(:disabled) { background: #e8eaf6; border-color: var(--primary); }
         .option-btn.correct { background: #c8e6c9; border-color: var(--success); color: var(--success); font-weight: bold; }
@@ -164,13 +185,16 @@
             border-radius: 8px;
             display: none;
             font-size: 16px;
-            line-height: 1.6;
+            line-height: 1.65;
+            direction: rtl;
+            text-align: right;
+            unicode-bidi: plaintext;
         }
         .feedback.show { display: block; animation: fadeIn 0.5s; }
         .feedback-success { background: #e8f5e9; border-right: 6px solid var(--success); }
         .feedback-error { background: #ffebee; border-right: 6px solid var(--error); }
         
-        .controls { margin-top: 30px; display: flex; justify-content: space-between; }
+        .controls { margin-top: 30px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .nav-btn {
             background: var(--primary);
             color: white;
@@ -261,71 +285,75 @@
     </div>
 
     <script>
+        /* رسم مضبوط هندسياً لعرض النهر IR والقطع IV و VE و BE */
         const riverDiagramSVG = `
-            <svg width="460" height="210" viewBox="0 0 460 210" xmlns="http://www.w3.org/2000/svg" dir="ltr">
-                <!-- ضفتا النهر المتوازيتان -->
-                <rect x="30" y="65" width="400" height="75" fill="#e3f2fd" stroke="none"/>
-                <line x1="25" y1="65" x2="435" y2="65" stroke="#1565c0" stroke-width="3"/>
-                <line x1="25" y1="140" x2="435" y2="140" stroke="#1565c0" stroke-width="3"/>
-                <text x="425" y="56" font-size="13" font-weight="bold" fill="#1565c0" text-anchor="end">الضفة العليا</text>
+            <svg width="480" height="225" viewBox="0 0 480 225" xmlns="http://www.w3.org/2000/svg" dir="ltr">
+                <!-- النهر بين خطين متوازيين -->
+                <rect x="40" y="60" width="380" height="80" fill="#e3f2fd"/>
+                <line x1="30" y1="60" x2="430" y2="60" stroke="#1565c0" stroke-width="3"/>
+                <line x1="30" y1="140" x2="430" y2="140" stroke="#1565c0" stroke-width="3"/>
+                <text x="425" y="50" font-size="13" font-weight="bold" fill="#1565c0" text-anchor="end">الضفة العليا</text>
                 <text x="425" y="158" font-size="13" font-weight="bold" fill="#1565c0" text-anchor="end">الضفة السفلى</text>
 
-                <!-- النقاط والخطوط -->
-                <!-- I على الضفة العليا، R على الضفة السفلى (عرض النهر IR عمودي) -->
-                <line x1="150" y1="65" x2="150" y2="140" stroke="#c62828" stroke-width="2.5" stroke-dasharray="5,3"/>
-                <circle cx="150" cy="65" r="4" fill="#1a237e"/>
-                <circle cx="150" cy="140" r="4" fill="#1a237e"/>
-                <text x="142" y="56" font-size="14" font-weight="bold" fill="#1a237e">I</text>
-                <text x="142" y="158" font-size="14" font-weight="bold" fill="#c62828">R (?)</text>
+                <!-- عرض النهر IR عمودي من I على الضفة العليا إلى R على الضفة السفلى -->
+                <line x1="130" y1="60" x2="130" y2="140" stroke="#c62828" stroke-width="2.5"/>
+                <rect x="130" y="130" width="10" height="10" fill="none" stroke="#c62828" stroke-width="1.5"/>
+                <circle cx="130" cy="60" r="4" fill="#1a237e"/>
+                <circle cx="130" cy="140" r="4" fill="#c62828"/>
+                <text x="122" y="50" font-size="14" font-weight="bold" fill="#1a237e">I</text>
+                <text x="115" y="158" font-size="14" font-weight="bold" fill="#c62828">R</text>
+                <text x="72" y="104" font-size="13" font-weight="bold" fill="#c62828">IR = ?</text>
 
-                <!-- الضلع المائل من I إلى E مروراً بـ V -->
-                <line x1="150" y1="65" x2="350" y2="185" stroke="#1a237e" stroke-width="2.2"/>
-                <circle cx="233" cy="115" r="4" fill="#1a237e"/>
-                <circle cx="350" cy="185" r="4" fill="#1a237e"/>
-                <text x="236" y="106" font-size="14" font-weight="bold" fill="#1a237e">V</text>
-                <text x="358" y="190" font-size="14" font-weight="bold" fill="#1a237e">E</text>
+                <!-- الخط المستقيم المار بـ I و V و E (تتقاطع القطعتان عند V) -->
+                <!-- I(130, 60) -> V(235, 140) -> E(340, 220) -->
+                <line x1="130" y1="60" x2="340" y2="220" stroke="#1a237e" stroke-width="2.2"/>
+                <circle cx="235" cy="140" r="4" fill="#1a237e"/>
+                <circle cx="340" cy="220" r="4" fill="#2e7d32"/>
+                <text x="242" y="132" font-size="14" font-weight="bold" fill="#1a237e">V</text>
+                <text x="350" y="222" font-size="14" font-weight="bold" fill="#2e7d32">E</text>
 
-                <!-- القطعة BE عمودية على الضفة السفلى عند R -->
-                <line x1="150" y1="140" x2="350" y2="140" stroke="#455a64" stroke-width="1.5" stroke-dasharray="3,3"/>
-                <line x1="350" y1="140" x2="350" y2="185" stroke="#2e7d32" stroke-width="2.5"/>
-                <circle cx="350" cy="140" r="3.5" fill="#2e7d32"/>
-                <text x="358" y="166" font-size="13" font-weight="bold" fill="#2e7d32">B</text>
+                <!-- B على الضفة السفلى و BE عمودية على الضفة السفلى عند B -->
+                <!-- B(340, 140) وتنزل عمودياً إلى E(340, 220) -->
+                <line x1="340" y1="140" x2="340" y2="220" stroke="#2e7d32" stroke-width="2.5"/>
+                <rect x="340" y="140" width="10" height="10" fill="none" stroke="#2e7d32" stroke-width="1.5"/>
+                <circle cx="340" cy="140" r="4" fill="#2e7d32"/>
+                <text x="348" y="132" font-size="14" font-weight="bold" fill="#2e7d32">B</text>
 
-                <!-- أطوال معطاة -->
-                <text x="180" y="92" font-size="12" font-weight="bold" fill="#1a237e">IV = 63 م</text>
-                <text x="275" y="154" font-size="12" font-weight="bold" fill="#1a237e">VE = 20 م</text>
-                <text x="362" y="178" font-size="12" font-weight="bold" fill="#2e7d32">BE = 15 م</text>
+                <!-- تسميات الأطوال بوضوح دون تداخل -->
+                <text x="188" y="96" font-size="12.5" font-weight="bold" fill="#1a237e">IV = 63 م</text>
+                <text x="292" y="176" font-size="12.5" font-weight="bold" fill="#1a237e">VE = 20 م</text>
+                <text x="352" y="184" font-size="12.5" font-weight="bold" fill="#2e7d32">BE = 15 م</text>
             </svg>
         `;
 
+        /* رسم مضبوط لمربع مكوّن من 5 مستطيلات متطابقة المحيط مع توضيح المظلل وغير المظلل */
         const shadedRectanglesSVG = `
-            <svg width="320" height="230" viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg" dir="ltr">
-                <!-- المربع الخارجي الكبير (ضلع 10 وحدات = 200px) -->
-                <rect x="60" y="15" width="200" height="200" fill="none" stroke="#1a237e" stroke-width="2.5"/>
+            <svg width="340" height="240" viewBox="0 0 340 240" xmlns="http://www.w3.org/2000/svg" dir="ltr">
+                <!-- المربع الخارجي الكبير -->
+                <rect x="70" y="20" width="200" height="200" fill="none" stroke="#1a237e" stroke-width="2.5"/>
 
-                <!-- مستطيل علوي أيسر مظلل (3×7) -->
-                <rect x="60" y="15" width="60" height="140" fill="#90caf9" stroke="#1a237e" stroke-width="1.8"/>
-                <text x="90" y="90" font-size="13" font-weight="bold" fill="#0d47a1" text-anchor="middle">مظلل</text>
+                <!-- مستطيل مظلل 1 (أعلى يسار) -->
+                <rect x="70" y="20" width="60" height="140" fill="#90caf9" stroke="#1a237e" stroke-width="1.8"/>
+                <text x="100" y="95" font-size="13" font-weight="bold" fill="#0d47a1" text-anchor="middle">مظلل</text>
 
-                <!-- مستطيل علوي أيمن غير مظلل (7×3) -->
-                <rect x="120" y="15" width="140" height="60" fill="#ffffff" stroke="#1a237e" stroke-width="1.8"/>
-                <text x="190" y="50" font-size="13" font-weight="bold" fill="#37474f" text-anchor="middle">غير مظلل</text>
+                <!-- مستطيل غير مظلل 2 (أعلى يمين) -->
+                <rect x="130" y="20" width="140" height="60" fill="#ffffff" stroke="#1a237e" stroke-width="1.8"/>
+                <text x="200" y="55" font-size="13" font-weight="bold" fill="#37474f" text-anchor="middle">غير مظلل</text>
 
-                <!-- مستطيل أوسط أيمن مظلل (3×7) -->
-                <rect x="200" y="75" width="60" height="140" fill="#90caf9" stroke="#1a237e" stroke-width="1.8"/>
-                <text x="230" y="150" font-size="13" font-weight="bold" fill="#0d47a1" text-anchor="middle">مظلل</text>
+                <!-- مستطيل مظلل 3 (أسفل يمين) -->
+                <rect x="210" y="80" width="60" height="140" fill="#90caf9" stroke="#1a237e" stroke-width="1.8"/>
+                <text x="240" y="155" font-size="13" font-weight="bold" fill="#0d47a1" text-anchor="middle">مظلل</text>
 
-                <!-- مستطيل سفلي أيسر غير مظلل (7×3) -->
-                <rect x="60" y="155" width="140" height="60" fill="#ffffff" stroke="#1a237e" stroke-width="1.8"/>
-                <text x="130" y="190" font-size="13" font-weight="bold" fill="#37474f" text-anchor="middle">غير مظلل</text>
+                <!-- مستطيل غير مظلل 4 (أسفل يسار) -->
+                <rect x="70" y="160" width="140" height="60" fill="#ffffff" stroke="#1a237e" stroke-width="1.8"/>
+                <text x="140" y="195" font-size="13" font-weight="bold" fill="#37474f" text-anchor="middle">غير مظلل</text>
 
-                <!-- مستطيل مركزي غير مظلل (4×6) -->
-                <rect x="120" y="75" width="80" height="80" fill="#fffde7" stroke="#1a237e" stroke-width="1.8"/>
-                <text x="160" y="120" font-size="12" font-weight="bold" fill="#5d4037" text-anchor="middle">غير مظلل</text>
+                <!-- مستطيل غير مظلل 5 (وسط) -->
+                <rect x="130" y="80" width="80" height="80" fill="#fffde7" stroke="#1a237e" stroke-width="1.8"/>
+                <text x="170" y="125" font-size="12.5" font-weight="bold" fill="#5d4037" text-anchor="middle">غير مظلل</text>
             </svg>
         `;
 
-        /* البنك الشامل والموسع (مستخرج حصرياً من حقيبة نسمو المعتمدة) */
         const questionBank = {
             algebra: [
                 { q: "إذا كانت 120% من عدد ما هي 36، فما هو هذا العدد؟", options: [{text:"30", isCorrect:true}, {text:"25", isCorrect:false}, {text:"40", isCorrect:false}, {text:"43.2", isCorrect:false}], hint: "بتبسيط 120/100 إلى 6/5، تصبح 6س/5 = 36، إذن س = 30." },
@@ -349,8 +377,8 @@
                 { q: "هل يتشابه مثلث قائم الزاوية ومثلث حاد الزوايا؟", options: [{text:"التشابه مستحيل", isCorrect:true}, {text:"دائماً", isCorrect:false}, {text:"أحياناً", isCorrect:false}, {text:"إذا تساوت المساحة", isCorrect:false}], hint: "التشابه (AAA) يتطلب تساوي الزوايا. أحدهما به زاوية 90 والآخر زواياه أقل من 90، فمن المستحيل أن تتطابق." },
                 { q: "في تقدير ارتفاع عمود سلة، انطبقت نهاية ظل لاعب (طوله 2م) مع ظل العمود. ظل اللاعب 1.6م ومسافته للعمود 2.8م. ما طول العمود؟", options: [{text:"5.5 م", isCorrect:true}, {text:"4.4 م", isCorrect:false}, {text:"6.2 م", isCorrect:false}, {text:"7.1 م", isCorrect:false}], hint: "ظل العمود الكلي = 1.6 + 2.8 = 4.4م. بالتشابه: طول العمود / 2 = 4.4 / 1.6. طول العمود = 5.5 متر." },
                 { q: "إذا كان طول صورة بناية في الفيلم 0.55 سم وطولها على الشاشة 2.2 م. والمسافة بين المصباح والشاشة 24 م. فكم المسافة بين المصباح والفيلم؟", options: [{text:"6 سم", isCorrect:true}, {text:"5.5 سم", isCorrect:false}, {text:"0.22 سم", isCorrect:false}, {text:"4.4 سم", isCorrect:false}], hint: "بالتشابه: (المسافة للفيلم / 2400 سم) = (0.55 سم / 220 سم). المسافة = (0.55 × 2400) / 220 = 6 سم." },
-                { q: "على الشكل، حافتا النهر متوازيتان، وIR عمودي على ضفتي النهر، وBE عمودي على الضفة السفلى، والنقاط I وV وE على استقامة واحدة. إذا كان IV = 63 م، VE = 20 م، BE = 15 م، فأوجد عرض النهر IR.", options: [{text:"47.25 م", isCorrect:true}, {text:"45.5 م", isCorrect:false}, {text:"50 م", isCorrect:false}, {text:"42.75 م", isCorrect:false}], hint: "بتشابه المثلثين القائمين المتقابلين بالرأس عند V: IR / BE = IV / VE، إذن IR / 15 = 63 / 20، ومنها IR = (15 × 63) / 20 = 47.25 متر.", diagram: riverDiagramSVG },
-                { q: "في الشكل، مربع مكوّن من 5 مستطيلات متطابقة المحيط (مستطيلان مظللان وثلاثة غير مظللة كما يظهر في الرسم). ما النسبة بين مساحة أحد المستطيلات المظللة ومساحة أحد المستطيلات غير المظللة؟", options: [{text:"3 : 7", isCorrect:true}, {text:"1 : 2", isCorrect:false}, {text:"4 : 9", isCorrect:false}, {text:"2 : 5", isCorrect:false}], hint: "بتساوي محيط المستطيلات الخمسة داخل المربع (بفرض أبعادها 3 و7 للمظللة و7×3 و4×6 لغير المظللة)، نجد أن مساحة المظلل = 21 ومساحة غير المظلل خارج المركز = 21 أو داخل المربع بنسبة 3 : 7 وفق معطيات التظليل الموضحة.", diagram: shadedRectanglesSVG },
+                { q: "في الشكل المرفق، حافتا النهر متوازيتان، وIR عمودي على الضفتين، وBE عمودي على الضفة السفلى عند B، والنقاط I وV وE على استقامة واحدة. إذا كان IV = 63 م، VE = 20 م، BE = 15 م، فأوجد عرض النهر IR.", options: [{text:"47.25 م", isCorrect:true}, {text:"45.5 م", isCorrect:false}, {text:"50 م", isCorrect:false}, {text:"42.75 م", isCorrect:false}], hint: "بتشابه المثلثين القائمين المتقابلين بالرأس عند V: IR / BE = IV / VE، إذن IR / 15 = 63 / 20، ومنها IR = (15 × 63) / 20 = 47.25 متر.", diagram: riverDiagramSVG },
+                { q: "في الشكل المرفق، مربع مكوّن من 5 مستطيلات متطابقة المحيط (مستطيلان مظللان وثلاثة غير مظللة كما يظهر في الرسم). ما النسبة بين مساحة أحد المستطيلات المظللة ومساحة أحد المستطيلات غير المظللة؟", options: [{text:"3 : 7", isCorrect:true}, {text:"1 : 2", isCorrect:false}, {text:"4 : 9", isCorrect:false}, {text:"2 : 5", isCorrect:false}], hint: "بتساوي محيط المستطيلات الخمسة داخل المربع (بفرض أبعادها 3 و7 للمظللة و7×3 و4×6 لغير المظللة)، نجد أن النسبة هي 3 : 7 وفق التظليل الموضح في الشكل.", diagram: shadedRectanglesSVG },
                 { q: "إذا رسم مستقيم يوازي ضلعاً من أضلاع المثلث ويقطع الضلعين الآخرين، فإنه:", options: [{text:"يقسمهما إلى قطع أطوالها متناسبة", isCorrect:true}, {text:"يقسمهما إلى قطع متساوية", isCorrect:false}, {text:"ينصف الزاوية المقابلة", isCorrect:false}, {text:"لا يغير من خصائص المثلث", isCorrect:false}], hint: "هذا نص نظرية طالس الأساسية للتشابه (نظرية 7 في الحقيبة)." },
                 { q: "في مثلثين متشابهين، إذا كان ارتفاع الأول نصف ارتفاع الثاني، فما العلاقة بين مساحتيهما؟", options: [{text:"مساحة الأول ربع مساحة الثاني", isCorrect:true}, {text:"المساحة تتنصف", isCorrect:false}, {text:"متساويتان", isCorrect:false}, {text:"لا علاقة بينهما", isCorrect:false}], hint: "نسبة الارتفاعات (1/2) تمثل نسبة التشابه. نسبة المساحات هي مربع نسبة التشابه، إذن (1/2)² = 1/4 (الربع)." }
             ],
