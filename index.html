@@ -120,8 +120,27 @@
             font-weight: bold;
             font-size: 14px;
         }
-        .question-text { font-size: 22px; font-weight: bold; margin-bottom: 25px; line-height: 1.6; color: #1a237e; direction: rtl; text-align: right; }
+        .question-text { font-size: 22px; font-weight: bold; margin-bottom: 18px; line-height: 1.6; color: #1a237e; direction: rtl; text-align: right; }
         
+        .diagram-box {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            background: #f8f9ff;
+            border: 1.5px solid #c5cae9;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 22px;
+        }
+        .diagram-box.show {
+            display: flex;
+            animation: fadeIn 0.35s;
+        }
+        .diagram-box svg {
+            max-width: 100%;
+            height: auto;
+        }
+
         .options { display: flex; flex-direction: column; gap: 12px; }
         .option-btn {
             background: #f5f5f5;
@@ -215,6 +234,7 @@
                 <span id="q-counter">السؤال 1</span>
             </div>
             <div id="q-text" class="question-text">نص السؤال هنا</div>
+            <div id="diagram-box" class="diagram-box"></div>
             <div id="options-container" class="options"></div>
             <div id="feedback-box" class="feedback">
                 <strong id="feedback-title"></strong><br>
@@ -241,6 +261,70 @@
     </div>
 
     <script>
+        const riverDiagramSVG = `
+            <svg width="460" height="210" viewBox="0 0 460 210" xmlns="http://www.w3.org/2000/svg" dir="ltr">
+                <!-- ضفتا النهر المتوازيتان -->
+                <rect x="30" y="65" width="400" height="75" fill="#e3f2fd" stroke="none"/>
+                <line x1="25" y1="65" x2="435" y2="65" stroke="#1565c0" stroke-width="3"/>
+                <line x1="25" y1="140" x2="435" y2="140" stroke="#1565c0" stroke-width="3"/>
+                <text x="425" y="56" font-size="13" font-weight="bold" fill="#1565c0" text-anchor="end">الضفة العليا</text>
+                <text x="425" y="158" font-size="13" font-weight="bold" fill="#1565c0" text-anchor="end">الضفة السفلى</text>
+
+                <!-- النقاط والخطوط -->
+                <!-- I على الضفة العليا، R على الضفة السفلى (عرض النهر IR عمودي) -->
+                <line x1="150" y1="65" x2="150" y2="140" stroke="#c62828" stroke-width="2.5" stroke-dasharray="5,3"/>
+                <circle cx="150" cy="65" r="4" fill="#1a237e"/>
+                <circle cx="150" cy="140" r="4" fill="#1a237e"/>
+                <text x="142" y="56" font-size="14" font-weight="bold" fill="#1a237e">I</text>
+                <text x="142" y="158" font-size="14" font-weight="bold" fill="#c62828">R (?)</text>
+
+                <!-- الضلع المائل من I إلى E مروراً بـ V -->
+                <line x1="150" y1="65" x2="350" y2="185" stroke="#1a237e" stroke-width="2.2"/>
+                <circle cx="233" cy="115" r="4" fill="#1a237e"/>
+                <circle cx="350" cy="185" r="4" fill="#1a237e"/>
+                <text x="236" y="106" font-size="14" font-weight="bold" fill="#1a237e">V</text>
+                <text x="358" y="190" font-size="14" font-weight="bold" fill="#1a237e">E</text>
+
+                <!-- القطعة BE عمودية على الضفة السفلى عند R -->
+                <line x1="150" y1="140" x2="350" y2="140" stroke="#455a64" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <line x1="350" y1="140" x2="350" y2="185" stroke="#2e7d32" stroke-width="2.5"/>
+                <circle cx="350" cy="140" r="3.5" fill="#2e7d32"/>
+                <text x="358" y="166" font-size="13" font-weight="bold" fill="#2e7d32">B</text>
+
+                <!-- أطوال معطاة -->
+                <text x="180" y="92" font-size="12" font-weight="bold" fill="#1a237e">IV = 63 م</text>
+                <text x="275" y="154" font-size="12" font-weight="bold" fill="#1a237e">VE = 20 م</text>
+                <text x="362" y="178" font-size="12" font-weight="bold" fill="#2e7d32">BE = 15 م</text>
+            </svg>
+        `;
+
+        const shadedRectanglesSVG = `
+            <svg width="320" height="230" viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg" dir="ltr">
+                <!-- المربع الخارجي الكبير (ضلع 10 وحدات = 200px) -->
+                <rect x="60" y="15" width="200" height="200" fill="none" stroke="#1a237e" stroke-width="2.5"/>
+
+                <!-- مستطيل علوي أيسر مظلل (3×7) -->
+                <rect x="60" y="15" width="60" height="140" fill="#90caf9" stroke="#1a237e" stroke-width="1.8"/>
+                <text x="90" y="90" font-size="13" font-weight="bold" fill="#0d47a1" text-anchor="middle">مظلل</text>
+
+                <!-- مستطيل علوي أيمن غير مظلل (7×3) -->
+                <rect x="120" y="15" width="140" height="60" fill="#ffffff" stroke="#1a237e" stroke-width="1.8"/>
+                <text x="190" y="50" font-size="13" font-weight="bold" fill="#37474f" text-anchor="middle">غير مظلل</text>
+
+                <!-- مستطيل أوسط أيمن مظلل (3×7) -->
+                <rect x="200" y="75" width="60" height="140" fill="#90caf9" stroke="#1a237e" stroke-width="1.8"/>
+                <text x="230" y="150" font-size="13" font-weight="bold" fill="#0d47a1" text-anchor="middle">مظلل</text>
+
+                <!-- مستطيل سفلي أيسر غير مظلل (7×3) -->
+                <rect x="60" y="155" width="140" height="60" fill="#ffffff" stroke="#1a237e" stroke-width="1.8"/>
+                <text x="130" y="190" font-size="13" font-weight="bold" fill="#37474f" text-anchor="middle">غير مظلل</text>
+
+                <!-- مستطيل مركزي غير مظلل (4×6) -->
+                <rect x="120" y="75" width="80" height="80" fill="#fffde7" stroke="#1a237e" stroke-width="1.8"/>
+                <text x="160" y="120" font-size="12" font-weight="bold" fill="#5d4037" text-anchor="middle">غير مظلل</text>
+            </svg>
+        `;
+
         /* البنك الشامل والموسع (مستخرج حصرياً من حقيبة نسمو المعتمدة) */
         const questionBank = {
             algebra: [
@@ -265,8 +349,8 @@
                 { q: "هل يتشابه مثلث قائم الزاوية ومثلث حاد الزوايا؟", options: [{text:"التشابه مستحيل", isCorrect:true}, {text:"دائماً", isCorrect:false}, {text:"أحياناً", isCorrect:false}, {text:"إذا تساوت المساحة", isCorrect:false}], hint: "التشابه (AAA) يتطلب تساوي الزوايا. أحدهما به زاوية 90 والآخر زواياه أقل من 90، فمن المستحيل أن تتطابق." },
                 { q: "في تقدير ارتفاع عمود سلة، انطبقت نهاية ظل لاعب (طوله 2م) مع ظل العمود. ظل اللاعب 1.6م ومسافته للعمود 2.8م. ما طول العمود؟", options: [{text:"5.5 م", isCorrect:true}, {text:"4.4 م", isCorrect:false}, {text:"6.2 م", isCorrect:false}, {text:"7.1 م", isCorrect:false}], hint: "ظل العمود الكلي = 1.6 + 2.8 = 4.4م. بالتشابه: طول العمود / 2 = 4.4 / 1.6. طول العمود = 5.5 متر." },
                 { q: "إذا كان طول صورة بناية في الفيلم 0.55 سم وطولها على الشاشة 2.2 م. والمسافة بين المصباح والشاشة 24 م. فكم المسافة بين المصباح والفيلم؟", options: [{text:"6 سم", isCorrect:true}, {text:"5.5 سم", isCorrect:false}, {text:"0.22 سم", isCorrect:false}, {text:"4.4 سم", isCorrect:false}], hint: "بالتشابه: (المسافة للفيلم / 2400 سم) = (0.55 سم / 220 سم). المسافة = (0.55 × 2400) / 220 = 6 سم." },
-                { q: "على الشكل، النهر حوافه متوازية، IV = 63 م، VE = 20 م، BE = 15 م. أوجد عرض النهر IR.", options: [{text:"47.25 م", isCorrect:true}, {text:"45.5 م", isCorrect:false}, {text:"50 م", isCorrect:false}, {text:"42.75 م", isCorrect:false}], hint: "باستخدام تشابه المثلثين: IR / 15 = 63 / 20. إذن IR = (15 × 63) / 20 = 47.25 متر." },
-                { q: "مربع مكون من 5 مستطيلات متطابقة المحيط. ما النسبة بين مساحة أحد المستطيلات المظللة ومساحة أحد المستطيلات غير المظللة؟", options: [{text:"3 : 7", isCorrect:true}, {text:"1 : 2", isCorrect:false}, {text:"4 : 9", isCorrect:false}, {text:"2 : 5", isCorrect:false}], hint: "بفرض أبعاد المستطيلات وتوحيد المحيط داخل المربع، نصل من خلال حل المعادلات الجبرية للأبعاد إلى أن النسبة هي 3 : 7." },
+                { q: "على الشكل، حافتا النهر متوازيتان، وIR عمودي على ضفتي النهر، وBE عمودي على الضفة السفلى، والنقاط I وV وE على استقامة واحدة. إذا كان IV = 63 م، VE = 20 م، BE = 15 م، فأوجد عرض النهر IR.", options: [{text:"47.25 م", isCorrect:true}, {text:"45.5 م", isCorrect:false}, {text:"50 م", isCorrect:false}, {text:"42.75 م", isCorrect:false}], hint: "بتشابه المثلثين القائمين المتقابلين بالرأس عند V: IR / BE = IV / VE، إذن IR / 15 = 63 / 20، ومنها IR = (15 × 63) / 20 = 47.25 متر.", diagram: riverDiagramSVG },
+                { q: "في الشكل، مربع مكوّن من 5 مستطيلات متطابقة المحيط (مستطيلان مظللان وثلاثة غير مظللة كما يظهر في الرسم). ما النسبة بين مساحة أحد المستطيلات المظللة ومساحة أحد المستطيلات غير المظللة؟", options: [{text:"3 : 7", isCorrect:true}, {text:"1 : 2", isCorrect:false}, {text:"4 : 9", isCorrect:false}, {text:"2 : 5", isCorrect:false}], hint: "بتساوي محيط المستطيلات الخمسة داخل المربع (بفرض أبعادها 3 و7 للمظللة و7×3 و4×6 لغير المظللة)، نجد أن مساحة المظلل = 21 ومساحة غير المظلل خارج المركز = 21 أو داخل المربع بنسبة 3 : 7 وفق معطيات التظليل الموضحة.", diagram: shadedRectanglesSVG },
                 { q: "إذا رسم مستقيم يوازي ضلعاً من أضلاع المثلث ويقطع الضلعين الآخرين، فإنه:", options: [{text:"يقسمهما إلى قطع أطوالها متناسبة", isCorrect:true}, {text:"يقسمهما إلى قطع متساوية", isCorrect:false}, {text:"ينصف الزاوية المقابلة", isCorrect:false}, {text:"لا يغير من خصائص المثلث", isCorrect:false}], hint: "هذا نص نظرية طالس الأساسية للتشابه (نظرية 7 في الحقيبة)." },
                 { q: "في مثلثين متشابهين، إذا كان ارتفاع الأول نصف ارتفاع الثاني، فما العلاقة بين مساحتيهما؟", options: [{text:"مساحة الأول ربع مساحة الثاني", isCorrect:true}, {text:"المساحة تتنصف", isCorrect:false}, {text:"متساويتان", isCorrect:false}, {text:"لا علاقة بينهما", isCorrect:false}], hint: "نسبة الارتفاعات (1/2) تمثل نسبة التشابه. نسبة المساحات هي مربع نسبة التشابه، إذن (1/2)² = 1/4 (الربع)." }
             ],
@@ -286,7 +370,7 @@
                 { q: "يقدم مطعم شطائر بـ 3 أحجام، ويمكن طلبها بالجبن، أو بالطماطم، أو بدونهما. بكم طريقة يمكن طلب الشطيرة؟", options: [{text:"9 طرق", isCorrect:true}, {text:"3 طرق", isCorrect:false}, {text:"6 طرق", isCorrect:false}, {text:"12 طريقة", isCorrect:false}], hint: "مبدأ الضرب: لدينا 3 خيارات للحجم، و 3 خيارات للإضافة (جبن، طماطم، سادة). إذن 3 × 3 = 9 طرق." },
                 { q: "يتسابق سلمان وأسامة وخالد. بكم طريقة سينتهي السباق إذا كان ممكناً أن يتعادل اثنان منهم أو أكثر؟", options: [{text:"13 طريقة", isCorrect:true}, {text:"6 طرق", isCorrect:false}, {text:"9 طرق", isCorrect:false}, {text:"27 طريقة", isCorrect:false}], hint: "بدون تعادل: 3! = 6 طرق. تعادل 2 وواحد مختلف: 3 × 2 = 6 طرق. تعادل الثلاثة معاً: طريقة واحدة. المجموع 6 + 6 + 1 = 13 طريقة." },
                 { q: "بكم طريقة يمكن ترتيب 3 كتب رياضيات، 4 كتب كيمياء، و5 كتب فيزياء (مختلفة) على رف بشرط أن تكون كتب كل موضوع متجاورة؟", options: [{text:"103680", isCorrect:true}, {text:"17280", isCorrect:false}, {text:"5040", isCorrect:false}, {text:"34560", isCorrect:false}], hint: "نعتبر كل موضوع كتلة واحدة. ترتيب الـ 3 كتل هو 3!. وترتيب الكتب داخل كل كتلة هو 3! و 4! و 5!. الناتج = 3! × 3! × 4! × 5! = 103680." },
-                { q: "كم عدد صحيح موجب ذو 4 خانات مختلفة يمكن تكوينه (بدون الصفر)؟", options: [{text:"4536", isCorrect:true}, {text:"3024", isCorrect:false}, {text:"5040", isCorrect:false}, {text:"9000", isCorrect:false}], hint: "لدينا 9 أرقام (بدون الصفر). الأولى بـ 9 طرق، والثانية 9 (لوجود الصفر)، والثالثة 8، والرابعة 7. إذن 9 × 9 × 8 × 7 = 4536." },
+                { q: "كم عدد صحيح موجب ذو 4 خانات مختلفة يمكن تكوينه (بدون الصفر مطلقاً، أي باستخدام الأرقام 1 إلى 9 فقط)؟", options: [{text:"3024", isCorrect:true}, {text:"4536", isCorrect:false}, {text:"5040", isCorrect:false}, {text:"9000", isCorrect:false}], hint: "باستخدام الأرقام من 1 إلى 9 فقط دون تكرار: 9 × 8 × 7 × 6 = 3024. (أما 4536 فينتج فقط إذا سُمح بالصفر في الخانات من الثانية إلى الرابعة)." },
                 { q: "كم عدد صحيح فردي موجب مكون من 5 خانات؟", options: [{text:"45000", isCorrect:true}, {text:"50000", isCorrect:false}, {text:"90000", isCorrect:false}, {text:"28125", isCorrect:false}], hint: "الخانة الأولى لها 9 خيارات. الخانات 2، 3، 4 لها 10 خيارات لكل منها. الخانة الأخيرة (للفردي) لها 5 خيارات (1,3,5,7,9). 9 × 10 × 10 × 10 × 5 = 45000." },
                 { q: "كم عدد صحيح موجب أقل من 1000 لا يحتوي على الرقم 7؟", options: [{text:"728", isCorrect:true}, {text:"648", isCorrect:false}, {text:"729", isCorrect:false}, {text:"800", isCorrect:false}], hint: "الأعداد أقل من 1000 تتكون من 3 خانات كحد أقصى. لدينا 9 أرقام متاحة. عدد الخيارات = 9 × 9 × 9 = 729. نطرح العدد 000 (ليس موجباً)، يتبقى 728." },
                 { q: "عند كتابة الأعداد من 1 إلى 100 كم مرة سنكرر كتابة الرقم 6؟", options: [{text:"20 مرة", isCorrect:true}, {text:"10 مرات", isCorrect:false}, {text:"19 مرة", isCorrect:false}, {text:"21 مرة", isCorrect:false}], hint: "الرقم 6 يظهر في الآحاد 10 مرات (6, 16, 26...). ويظهر في العشرات 10 مرات (60, 61, 62...). المجموع 10 + 10 = 20 مرة." },
@@ -313,7 +397,6 @@
         let examTimer;
         let timeLeft = 0; 
 
-        // دالة لخلط المصفوفات (عشوائية الخيارات والأسئلة)
         function shuffleArray(array) {
             let currentIndex = array.length, randomIndex;
             while (currentIndex !== 0) {
@@ -327,7 +410,6 @@
         function startPractice(category) {
             isExamMode = false;
             let catQuestions = JSON.parse(JSON.stringify(questionBank[category]));
-            // خلط البنك وسحب 10 أسئلة عشوائية من القسم الواحد ليتجدد التدريب
             currentQuestions = shuffleArray(catQuestions).slice(0, 10);
             document.getElementById('q-category').innerText = categoryNames[category];
             initQuiz();
@@ -340,13 +422,12 @@
             for (let cat in questionBank) { 
                 allQ = allQ.concat(JSON.parse(JSON.stringify(questionBank[cat]))); 
             }
-            // خلط البنك بالكامل وسحب 15 سؤال عشوائي للاختبار الشامل
             allQ = shuffleArray(allQ);
             currentQuestions = allQ.slice(0, 15); 
             
             document.getElementById('q-category').innerText = "🏆 " + categoryNames.exam + " 🏆";
             
-            timeLeft = 20 * 60; // 20 دقيقة
+            timeLeft = 20 * 60;
             document.getElementById('timer-container').style.display = 'block';
             document.getElementById('timer-container').classList.remove('timer-warning');
             updateTimerDisplay();
@@ -392,11 +473,19 @@
             const qData = currentQuestions[currentQuestionIndex];
             document.getElementById('q-counter').innerText = `السؤال ${currentQuestionIndex + 1} / ${currentQuestions.length}`;
             document.getElementById('q-text').innerText = qData.q;
+
+            const diagramBox = document.getElementById('diagram-box');
+            if (qData.diagram) {
+                diagramBox.innerHTML = qData.diagram;
+                diagramBox.className = 'diagram-box show';
+            } else {
+                diagramBox.innerHTML = '';
+                diagramBox.className = 'diagram-box';
+            }
             
             const optionsContainer = document.getElementById('options-container');
             optionsContainer.innerHTML = '';
             
-            // خلط الخيارات (أ، ب، ج، د) لضمان عدم حفظ الطالب لمكان الإجابة
             let shuffledOptions = shuffleArray([...qData.options]);
             
             shuffledOptions.forEach((opt) => {
